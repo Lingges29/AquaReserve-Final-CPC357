@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in | AquaReserve</title>
+
+    <link rel="icon" type="image/svg+xml"
+          href="/static/aquareserve-logo.svg">
+
+    <style>
+        * {
+            box-sizing:border-box;
+        }
+
+        body {
+            margin:0;
+            min-height:100vh;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:24px;
+            font-family:Arial,sans-serif;
+            background:
+                radial-gradient(circle at 20% 20%,#176580,transparent 45%),
+                linear-gradient(135deg,#112c3d,#123d50);
+        }
+
+        .login-card {
+            width:440px;
+            max-width:100%;
+            background:white;
+            border-radius:24px;
+            padding:36px;
+            box-shadow:0 25px 70px rgba(0,0,0,.25);
+        }
+
+        .brand {
+            text-align:center;
+            margin-bottom:30px;
+        }
+
+        .brand img {
+            width:76px;
+        }
+
+        .brand h1 {
+            margin:12px 0 6px;
+            color:#112c3d;
+            font-size:30px;
+        }
+
+        .brand h1 span {
+            color:#0284c7;
+        }
+
+        .brand p {
+            color:#64748b;
+            font-size:14px;
+        }
+
+        h2 {
+            color:#112c3d;
+            font-size:22px;
+        }
+
+        label {
+            display:block;
+            font-size:14px;
+            font-weight:600;
+            color:#334155;
+            margin:18px 0 8px;
+        }
+
+        input {
+            width:100%;
+            padding:13px;
+            font-size:15px;
+            border:1px solid #cbd5e1;
+            border-radius:10px;
+        }
+
+        input:focus {
+            border-color:#0284c7;
+            outline:2px solid #bae6fd;
+        }
+
+        .password-field {
+            position:relative;
+        }
+
+        .password-field input {
+            padding-right:65px;
+        }
+
+        .password-toggle {
+            position:absolute;
+            right:12px;
+            top:13px;
+            border:0;
+            background:none;
+            color:#0284c7;
+            cursor:pointer;
+        }
+
+        .login-button {
+            width:100%;
+            margin-top:24px;
+            padding:14px;
+            border:none;
+            border-radius:10px;
+            color:white;
+            background:#0284c7;
+            font-size:16px;
+            font-weight:600;
+            cursor:pointer;
+        }
+
+        .login-button:hover {
+            background:#0369a1;
+        }
+
+        .error {
+            background:#fef2f2;
+            color:#b91c1c;
+            padding:12px;
+            border-radius:8px;
+            font-size:14px;
+        }
+
+        .footer {
+            text-align:center;
+            color:#64748b;
+            font-size:13px;
+            margin:24px 0 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-card">
+
+    <div class="brand">
+        <img src="/static/aquareserve-logo.svg"
+             alt="AquaReserve logo">
+
+        <h1>Aqua<span>Reserve</span></h1>
+        <p>Smart Rainwater Management System</p>
+    </div>
+
+    <h2>Sign in</h2>
+
+    {% if error %}
+        <div class="error" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ session.get('csrf_token') }}">
+
+        <label for="username">Username</label>
+
+        <input id="username"
+               name="username"
+               autocomplete="username"
+               placeholder="Enter your username"
+               required>
+
+        <label for="password">Password</label>
+
+        <div class="password-field">
+
+            <input id="password"
+                   name="password"
+                   type="password"
+                   autocomplete="current-password"
+                   placeholder="Enter your password"
+                   required>
+
+            <button type="button"
+                    id="togglePassword"
+                    class="password-toggle">
+                Show
+            </button>
+
+        </div>
+
+        <button type="submit" class="login-button">
+            Sign in
+        </button>
+
+    </form>
+
+    <p class="footer">Authorised access only</p>
+
+</div>
+
+<script>
+    const password = document.getElementById("password");
+    const toggle = document.getElementById("togglePassword");
+
+    toggle.addEventListener("click", function() {
+
+        const hidden = password.type === "password";
+
+        password.type = hidden ? "text" : "password";
+        toggle.textContent = hidden ? "Hide" : "Show";
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaReserve Dashboard</title>
+
+<style>
+:root {
+    --navy: #102b3d;
+    --teal: #087f8c;
+    --blue: #0284c7;
+    --green: #16a34a;
+    --text: #172d3d;
+    --muted: #64748b;
+    --background: #f1f6f8;
+    --border: #dce6eb;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 24px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+header h1 { margin: 0 0 5px; font-size: 30px; }
+header p { margin: 0; color: #acd0dc; }
+
+main {
+    max-width: 1400px;
+    margin: auto;
+    padding: 28px;
+}
+
+h2 { font-size: 20px; margin: 0 0 18px; }
+
+.card {
+    background: white;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px #102b3d08;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.status-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.label { color: var(--muted); font-size: 14px; }
+.value { font-size: 30px; font-weight: bold; margin: 12px 0; }
+
+.badge {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 20px;
+    color: white;
+    background: #64748b;
+    font-size: 13px;
+}
+
+.online { background: #15803d; }
+.offline { background: #b45309; }
+
+.tank {
+    width: 100%;
+    height: 155px;
+    border: 2px solid #a9c4d2;
+    border-radius: 12px;
+    position: relative;
+    background: #eaf4f9;
+    overflow: hidden;
+    margin-top: 15px;
+}
+
+.water {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 0;
+    background: linear-gradient(#38bdf8, #0284c7);
+    transition: height 0.8s ease;
+}
+
+.roof-water {
+    background: linear-gradient(#2dd4bf, #0891b2);
+}
+
+.moisture-track {
+    background: #e7f1e9;
+    height: 22px;
+    border-radius: 30px;
+    overflow: hidden;
+    margin-top: 30px;
+}
+
+.moisture-fill {
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, #86efac, #15803d);
+    transition: width 0.8s ease;
+}
+
+.float-switch-panel {
+    margin-top: 15px;
+    border: 1px solid #dce6eb;
+    border-radius: 12px;
+    background: #f8fafc;
+    padding: 14px 16px;
+}
+.float-switch-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+}
+.float-switch-row:last-child { border-bottom: 0; }
+.float-switch-state {
+    display: inline-block;
+    min-width: 92px;
+    text-align: center;
+    padding: 6px 10px;
+    border-radius: 18px;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+}
+.float-switch-state.active { background: #dcfce7; color: #166534; }
+.float-switch-state.inactive { background: #f1f5f9; color: #475569; }
+.float-switch-state.unknown { background: #fef3c7; color: #92400e; }
+
+.notice {
+    background: #fff7e6;
+    border: 1px solid #f0d397;
+    color: #85520b;
+    padding: 13px 18px;
+    border-radius: 10px;
+    margin-bottom: 22px;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+select {
+    background: white;
+    color: var(--text);
+    padding: 10px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.chart-card { margin-bottom: 20px; }
+
+canvas {
+    width: 100%;
+    height: 270px;
+    display: block;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin: 12px 0;
+    font-size: 14px;
+}
+
+.dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+@media (max-width: 850px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .status-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 500px) {
+    main { padding: 14px; }
+    .grid { grid-template-columns: 1fr; }
+    .status-grid { grid-template-columns: 1fr 1fr; }
+    .card { padding: 16px; }
+}
+</style>
+
+<link rel="icon" type="image/svg+xml"
+      href="/static/aquareserve-logo.svg">
+
+<style>
+    header .aqua-brand {
+        display:flex;
+        gap:12px;
+        align-items:center;
+    }
+
+    header .aqua-logo {
+        width:48px;
+        height:52px;
+        object-fit:contain;
+        flex-shrink:0;
+    }
+
+    header .aqua-accent {
+        color:#38bdf8;
+    }
+
+    @media(max-width:600px) {
+        header .aqua-logo {
+            width:36px;
+            height:40px;
+        }
+    }
+</style>
+<script src="/static/chart-interactions.js"></script>
+<meta name="csrf-token" content="{{ session.get('csrf_token') }}">
+
+<link rel="stylesheet" href="/static/css/dashboard-layout.css">
+<script src="/static/js/dashboard-layout.js" defer></script>
+</head>
+
+<body>
+
+<header>
+    <div>
+        
+<h1 class="aqua-brand">
+    <img src="/static/aquareserve-logo.svg"
+         alt=""
+         class="aqua-logo">
+    <span>Aqua<span class="aqua-accent">Reserve</span></span>
+</h1>
+
+        <p>Smart Rainwater Management System</p>
+    </div>
+    <span id="connection" class="badge">Connecting...</span>
+</header>
+<div style="display:flex;justify-content:flex-end;
+            align-items:center;gap:16px;padding:12px 5%;">
+
+    <span>Signed in as <strong>{{ session.get('user') }}</strong></span>
+
+    <form method="POST" action="/logout">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ session.get('csrf_token') }}">
+
+        <button type="submit"
+                style="padding:9px 18px;border:1px solid #cbd5e1;
+                       background:white;border-radius:8px;
+                       cursor:pointer;">
+            Sign out
+        </button>
+
+    </form>
+</div>
+
+
+<main>
+
+<div id="notice" class="notice">
+    Waiting for sensor data...
+</div>
+
+
+<style>
+    .device-toolbar {
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        flex-wrap:wrap;
+        gap:16px;
+        margin-bottom:24px;
+        padding:18px 22px;
+    }
+
+    .device-toolbar label {
+        display:block;
+        color:#64748b;
+        font-size:13px;
+        margin-bottom:6px;
+    }
+
+    #deviceSafety {
+        font-size:14px;
+        font-weight:600;
+        color:#64748b;
+    }
+
+    @media(max-width:600px) {
+        .device-toolbar {
+            align-items:stretch;
+            flex-direction:column;
+        }
+
+        #deviceSelector {
+            width:100%;
+        }
+    }
+</style>
+
+<div class="card device-toolbar">
+
+    <div>
+        <label for="deviceSelector">Monitoring device</label>
+        <select id="deviceSelector" aria-label="Select IoT device" style="min-width:220px;">
+            <option value="aquareserve-esp32-01">Physical ESP32</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Data source</label>
+        <strong id="dataSourceLabel">Loading...</strong>
+    </div>
+
+    <div>
+        <label>Automatic protection</label>
+        <span id="deviceSafety">Checking...</span>
+    </div>
+
+</div>
+
+<h2>Water and soil monitoring</h2>
+
+<div class="grid">
+
+    <div class="card">
+        <div class="label">Supply tank</div>
+        <div class="value" id="supply-value">--</div>
+        <div class="tank" id="supplyTankVisual">
+            <div class="water" id="supply-water"></div>
+        </div>
+        <div class="float-switch-panel" id="supplyFloatVisual" hidden>
+            <div class="float-switch-row">
+                <span>F1 — Low-level float (water sufficient)</span>
+                <strong class="float-switch-state unknown" id="supplyHighFloat">UNKNOWN</strong>
+            </div>
+            <div class="float-switch-row">
+                <span>F2 — Full-level float</span>
+                <strong class="float-switch-state unknown" id="supplyFullFloat">UNKNOWN</strong>
+            </div>
+        </div>
+        <p class="muted" id="supply-smooth">Moving average: --</p>
+    </div>
+
+    <div class="card">
+        <div class="label">Roof tank</div>
+        <div class="value" id="roof-value">--</div>
+        <div class="tank" id="roofTankVisual">
+            <div class="water roof-water" id="roof-water"></div>
+        </div>
+        <p class="muted" id="roof-smooth">Moving average: --</p>
+    </div>
+
+    <div class="card">
+        <div class="label">Soil moisture</div>
+        <div class="value" id="soil-value">--</div>
+        <div class="moisture-track">
+            <div class="moisture-fill" id="soil-fill"></div>
+        </div>
+        <p class="muted" id="soil-smooth">Moving average: --</p>
+    </div>
+
+</div>
+
+
+<section class="card" id="intelligencePanel"
+         style="margin:24px 0;padding:24px;">
+
+    <h2>Intelligent insights</h2>
+
+    <p style="color:#64748b;font-size:14px;">
+        Recommendations based on current operating conditions
+    </p>
+
+    <div id="intelligenceList">
+        Analysing sensor readings...
+    </div>
+
+    <div style="margin-top:24px;padding-top:20px;
+                border-top:1px solid #e2e8f0;">
+
+        <h2>Sensor anomaly detection</h2>
+
+        <p id="anomalySummary"
+           style="font-size:14px;color:#64748b;">
+            Analysing historical readings...
+        </p>
+
+        <div id="anomalyList"></div>
+
+    </div>
+
+
+
+</section>
+
+
+<section class="card" id="predictionPanel"
+         style="margin:24px 0;padding:24px;">
+
+    <h2>Predictive water and soil analytics</h2>
+
+    <p style="color:#64748b;font-size:14px;">
+        Conditional 5-minute forecasts from recent level and moisture trends. Physical supply-tank percentages cannot be forecast from float switches.
+        Forecast horizon: 5 minutes.
+    </p>
+
+    <div id="predictionResults"
+         style="display:grid;
+                grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+                gap:16px;">
+
+        Analysing recent sensor trends...
+
+    </div>
+
+</section>
+
+
+<section class="card" id="dailyAnalytics"
+         style="margin:24px 0;padding:24px;">
+
+    <h2>Daily water management</h2>
+
+    <p id="dailyAnalyticsDate"
+       style="font-size:14px;color:#64748b;">
+        Loading today's statistics...
+    </p>
+
+    <div id="dailyAnalyticsCards"
+         style="display:grid;
+                grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+                gap:16px;">
+    </div>
+
+</section>
+
+<h2>System status</h2>
+
+<div class="grid status-grid">
+    <div class="card">
+        <div class="label">Rain detection</div>
+        <div class="value" id="rain">--</div>
+    </div>
+    <div class="card">
+        <div class="label">Collection lid</div>
+        <div class="value" id="lid">--</div>
+    </div>
+    <div class="card">
+        <div class="label">Pump 1</div>
+        <div class="value" id="pump1">--</div>
+    </div>
+    <div class="card">
+        <div class="label">Pump 2</div>
+        <div class="value" id="pump2">--</div>
+    </div>
+    <div class="card">
+        <div class="label">Operation mode</div>
+        <div class="value" id="mode">--</div>
+    </div>
+</div>
+
+
+<section class="card" id="simulationControls"
+         style="margin:24px 0;padding:24px;">
+
+    <h2>System controls</h2>
+
+    <p id="controlAvailability" style="color:#64748b;">
+        Waiting for device status...
+    </p>
+
+    <style>
+        #simulationControls .control-row {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            flex-wrap:wrap;
+            gap:12px;
+            padding:16px 0;
+            border-bottom:1px solid #e2e8f0;
+        }
+
+        #simulationControls button {
+            padding:10px 20px;
+            margin:3px;
+            border:1px solid #cbd5e1;
+            border-radius:8px;
+            background:white;
+            color:#153344;
+            cursor:pointer;
+            font-weight:600;
+        }
+
+        #simulationControls button.active-control {
+            background:#0284c7;
+            border-color:#0284c7;
+            color:white;
+        }
+
+        #simulationControls button:disabled {
+            opacity:0.45;
+            cursor:not-allowed;
+        }
+
+        #simulationControls button.active-control:disabled {
+            opacity:1;
+        }
+
+        #controlFeedback {
+            margin-top:16px;
+            font-size:14px;
+        }
+    </style>
+
+    <div class="control-row">
+        <strong>Operation mode</strong>
+        <div><button data-command="SET_MODE" data-value="AUTO">AUTO</button></div>
+    </div>
+
+    <p class="muted">Pump 1, Pump 2 and the collection lid operate automatically according to sensor conditions. Physical arming and stopping remain local to the ESP32.</p>
+
+    <p id="controlFeedback" aria-live="polite"></p>
+
+</section>
+
+<section class="card chart-card" id="controlHistory">
+    <div id="simulatorCommandHistory" hidden>
+
+    
+<div style="display:flex;align-items:center;
+            justify-content:space-between;flex-wrap:wrap;gap:12px;">
+
+    <h2>Control history</h2>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+
+        <a href="/control-history"
+           style="padding:10px 16px;border:1px solid #cbd5e1;
+                  border-radius:8px;text-decoration:none;color:#112c3d;">
+            View All History
+        </a>
+
+        <a href="/api/simulation/commands/export"
+           style="padding:10px 16px;background:#0284c7;color:white;
+                  border-radius:8px;text-decoration:none;">
+            Export CSV
+        </a>
+
+    </div>
+
+</div>
+
+
+    <p style="color:#64748b;font-size:14px;">
+        Latest 15 acknowledged simulation commands
+    </p>
+
+    <div style="overflow-x:auto;">
+
+        <table style="width:100%;border-collapse:collapse;
+                      text-align:left;font-size:14px;">
+
+            <thead style="background:#f1f5f9;">
+                <tr>
+                    <th style="padding:12px;">Time (MYT)</th>
+                    <th style="padding:12px;">Command</th>
+                    <th style="padding:12px;">Requested</th>
+                    <th style="padding:12px;">Actual</th>
+                    <th style="padding:12px;">Result</th>
+                    <th style="padding:12px;">Reason</th>
+                </tr>
+            </thead>
+
+            <tbody id="controlHistoryRows"></tbody>
+
+        </table>
+
+    </div>
+
+    <p id="historyMessage" style="color:#64748b;"></p>
+    </div>
+
+    <div id="deviceTelemetryHistory" hidden>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <h2 id="deviceHistoryHeading">Sensor history</h2>
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+                <label for="deviceHistoryPeriod" class="muted">Export period</label>
+                <select id="deviceHistoryPeriod">
+                    <option value="today">Today</option>
+                    <option value="7days">Last 7 days</option>
+                    <option value="all">All recorded data</option>
+                </select>
+                <a id="deviceHistoryExport"
+                   style="display:inline-block;padding:10px 16px;background:#0284c7;color:white;border-radius:8px;text-decoration:none;">
+                    Export CSV
+                </a>
+            </div>
+        </div>
+        <p id="deviceHistoryDescription" class="muted"></p>
+        <p id="deviceHistoryMessage" class="muted" role="status">Loading stored sensor readings...</p>
+        <div style="overflow-x:auto;max-width:100%;">
+            <table id="deviceHistoryTable" style="width:100%;border-collapse:collapse;text-align:left;font-size:14px;">
+                <thead style="background:#f1f5f9;">
+                    <tr id="deviceHistoryHeaders"></tr>
+                </thead>
+                <tbody id="deviceHistoryRows"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+<div class="toolbar">
+    <h2>Historical analytics</h2>
+    <div>
+        
+
+        <select id="view" aria-label="Data smoothing">
+            <option value="smoothed">Smoothed readings</option>
+            <option value="raw">Raw readings</option>
+        </select>
+        <select id="limit" aria-label="Number of readings">
+            <option value="50">Last 50 readings</option>
+            <option value="100">Last 100 readings</option>
+            <option value="250">Last 250 readings</option>
+        </select>
+<select id="sensorExportPeriod" aria-label="Export period">
+    <option value="today">Today</option>
+    <option value="7days">Last 7 days</option>
+    <option value="all">All recorded data</option>
+</select>
+
+<button id="sensorExportButton"
+        type="button"
+        style="background:#0284c7;color:white;border:0;
+               padding:12px 16px;border-radius:8px;
+               cursor:pointer;font-weight:600;">
+    Export Sensor Data
+</button>
+
+    </div>
+</div>
+
+<div class="card chart-card">
+    <h2>Water level trends</h2>
+    <p class="muted" id="waterChartNote">
+        Historical percentage readings for the monitored tanks.
+    </p>
+
+    <div class="legend" id="percentageWaterLegend">
+        <span id="supplyChartLegend"><i class="dot" style="background:#0284c7"></i>Supply tank</span>
+        <span><i class="dot" style="background:#ea580c"></i>Roof tank</span>
+    </div>
+
+    <canvas id="water-chart"
+            aria-label="Historical water tank levels"></canvas>
+    <div id="physicalWaterTrends" hidden>
+        <p id="physicalTrendStatus" class="muted">Loading raw readings…</p>
+        <h3>Supply tank state</h3>
+        <canvas id="supply-state-chart" aria-label="Supply tank state history"></canvas>
+        <h3>Roof tank state</h3>
+        <canvas id="roof-state-chart" aria-label="Roof tank state history"></canvas>
+        <h3>Estimated roof water level (%)</h3>
+        <p class="muted">Calibrated ultrasonic readings only; F3 remains the roof-full control sensor.</p>
+        <canvas id="distance-chart" aria-label="Estimated roof water level history"></canvas>
+    </div>
+</div>
+
+<div class="card chart-card">
+    <h2>Soil moisture trends</h2>
+
+    <div class="legend">
+        <span><i class="dot" style="background:#16a34a"></i>Soil moisture</span>
+    </div>
+
+    <canvas id="soil-chart"
+            aria-label="Historical soil moisture levels"></canvas>
+</div>
+
+
+<div class="card chart-card">
+    <div class="toolbar">
+        <h2>System alerts</h2>
+        <span id="alert-count" class="badge">
+            Checking...
+        </span>
+    </div>
+
+    <div id="alert-list">
+        Checking system conditions...
+    </div>
+</div>
+
+<div class="card">
+    <h2>Device information</h2>
+    <p>Device: <strong id="device">--</strong></p>
+    <p>Last reading: <strong id="updated">--</strong></p>
+    <p class="muted">
+        Dashboard refreshes every five seconds.
+        Smoothed trends use a five-reading moving average.
+    </p>
+</div>
+
+</main>
+
+<script>
+const el = id => document.getElementById(id);
+
+let records = [];
+let refreshing = false;
+
+const isPercentage = value =>
+    typeof value === "number" &&
+    Number.isFinite(value) &&
+    value >= 0 && value <= 100;
+
+function sensorBoolean(value) {
+    if (value === true || value === 1 || value === "1" ||
+        (typeof value === "string" && value.toLowerCase() === "true")) {
+        return true;
+    }
+    if (value === false || value === 0 || value === "0" ||
+        (typeof value === "string" && value.toLowerCase() === "false")) {
+        return false;
+    }
+    return null;
+}
+
+function setFloatIndicator(id, value) {
+    const indicator = el(id);
+    const state = sensorBoolean(value);
+
+    indicator.className = "float-switch-state " +
+        (state === true ? "active" : state === false ? "inactive" : "unknown");
+
+    indicator.textContent =
+        state === true ? "ACTIVE" :
+        state === false ? "INACTIVE" : "UNKNOWN";
+}
+
+function formatPercentage(value) {
+    return isPercentage(value)
+        ? Number(value.toFixed(1)) + "%"
+        : "No data";
+}
+
+function formatTime(value) {
+    if (!value) return "--";
+
+    return new Date(value).toLocaleString("en-MY", {
+        timeZone: "Asia/Kuala_Lumpur"
+    }) + " MYT";
+}
+
+function setText(id, value) {
+    el(id).textContent = value ?? "--";
+}
+
+function setMeter(id, value, property) {
+    const meter = el(id);
+    meter.style[property] =
+        isPercentage(value) ? value + "%" : "0%";
+
+    meter.parentElement.style.opacity =
+        isPercentage(value) ? "1" : "0.35";
+}
+
+async function getJSON(url) {
+    const response = await fetch(url, {cache: "no-store"});
+
+    if (response.status === 401) {
+        window.location.href = "/login";
+        throw new Error("Session expired");
+    }
+
+    if (!response.ok) {
+        throw new Error("API returned " + response.status);
+    }
+
+    return response.json();
+}
+
+// Draw chart without external libraries
+function drawChart(canvasId, fields) {
+    fields = fields.filter(field =>
+        !chartHidden[canvasId]?.has(field.key)
+    );
+
+
+    const canvas = el(canvasId);
+    if (!canvas.getClientRects().length) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const ratio = window.devicePixelRatio || 1;
+    const width = Math.max(rect.width, 220);
+    const height = 270;
+
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+
+    const ctx = canvas.getContext("2d");
+    ctx.scale(ratio, ratio);
+
+    const left = 42;
+    const top = 16;
+    const right = width - 20;
+    const bottom = 230;
+
+    const view = el("view").value;
+
+    ctx.font = "11px Arial";
+    ctx.lineWidth = 1;
+
+    for (let tick = 0; tick <= 100; tick += 25) {
+        const y = bottom - (tick / 100) * (bottom - top);
+
+        ctx.strokeStyle = "#dbe5eb";
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(right, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#64748b";
+        ctx.fillText(tick + "%", 4, y + 4);
+    }
+
+    const hasData = fields.some(field =>
+        records.some(row =>
+            isPercentage(row[view]?.[field.key])
+        )
+    );
+
+    if (!hasData) {
+        hideChartTooltip(canvasId);
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "14px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(
+            fields.length ? "No sensor readings available" : "All series hidden",
+            width / 2,
+            height / 2
+        );
+        return;
+    }
+
+    const first = Date.parse(records[0].timestamp);
+    const last = Date.parse(records[records.length - 1].timestamp);
+    const duration = Math.max(last - first, 1);
+
+    for (const field of fields) {
+
+        ctx.strokeStyle = field.color;
+        ctx.fillStyle = field.color;
+        ctx.lineWidth = 2.5;
+
+        let previousTime = null;
+        let previousSimulation = null;
+        let started = false;
+
+        ctx.beginPath();
+
+        for (const row of records) {
+
+            const value = row[view]?.[field.key];
+            const time = Date.parse(row.timestamp);
+
+            if (!isPercentage(value)) {
+                started = false;
+                previousTime = null;
+                continue;
+            }
+
+            const x = left +
+                (time - first) / duration * (right - left);
+
+            const y = bottom -
+                value / 100 * (bottom - top);
+
+            if (
+                !started ||
+                time - previousTime > 60000 ||
+                previousSimulation !== row.simulated
+            ) {
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+            }
+
+            started = true;
+            previousTime = time;
+            previousSimulation = row.simulated;
+        }
+
+        ctx.stroke();
+    }
+
+    ctx.font = "11px Arial";
+    ctx.fillStyle = "#64748b";
+
+    const timeOptions = {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        timeZone: "Asia/Kuala_Lumpur"
+    };
+
+    ctx.textAlign = "left";
+    ctx.fillText(
+        new Date(first).toLocaleTimeString("en-MY", timeOptions),
+        left, 254
+    );
+
+    ctx.textAlign = "right";
+    ctx.fillText(
+        new Date(last).toLocaleTimeString("en-MY", timeOptions),
+        right, 254
+    );
+
+    drawChartHover(
+        canvasId, ctx, fields, left, top, right,
+        bottom, first, duration, view
+    );
+}
+
+let physicalTrendRows = [];
+let physicalTrendLoading = false;
+async function refreshPhysicalTrends() {
+    if (physicalTrendLoading || el("deviceSelector").value !== "aquareserve-esp32-01") return;
+    physicalTrendLoading = true;
+    try {
+        const data = await getJSON("/api/telemetry/history?device_id=aquareserve-esp32-01&limit=" + encodeURIComponent(el("limit").value));
+        if (!Array.isArray(data)) throw new Error("Invalid history response");
+        physicalTrendRows = data.filter(r => r.device_id === "aquareserve-esp32-01" && r.simulated === false && r.source === "physical_esp32" && Number(r.schema_version) === 2);
+        el("physicalTrendStatus").textContent = physicalTrendRows.length + " stored raw readings";
+        drawCharts();
+    } catch (e) { el("physicalTrendStatus").textContent = "Unable to refresh raw readings; displayed data may be stale."; }
+    finally { physicalTrendLoading = false; }
+}
+
+function drawPhysicalTrend(id, getter, ticks, color, stepped) {
+    const canvas = el(id);
+    if (!canvas.getClientRects().length) return;
+    const width = Math.max(canvas.getBoundingClientRect().width, 220);
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = width * ratio;
+    canvas.height = 270 * ratio;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(ratio, ratio);
+    const left = 105, right = width - 18, top = 20, bottom = 230;
+    const min = ticks[0][0], max = ticks[ticks.length - 1][0];
+    const y = v => bottom - (v-min)/(max-min)*(bottom-top);
+    ctx.font = "11px Arial";
+    for (const [v,label] of ticks) {
+        ctx.fillStyle = "#64748b";
+        ctx.fillText(label, 4, y(v)+4);
+        ctx.strokeStyle = "#dbe5eb";
+        ctx.beginPath(); ctx.moveTo(left,y(v)); ctx.lineTo(right,y(v)); ctx.stroke();
+    }
+    const rows = physicalTrendRows.filter(r => Number.isFinite(Date.parse(r.timestamp)));
+    if (!rows.some(r => Number.isFinite(getter(r)))) {
+        ctx.fillStyle = "#64748b"; ctx.textAlign = "center";
+        ctx.fillText("No valid physical readings available", width/2, 125); return;
+    }
+    const first = Date.parse(rows[0].timestamp), last = Date.parse(rows[rows.length-1].timestamp);
+    const x = t => left+(t-first)/Math.max(last-first,1)*(right-left);
+    let prev = null;
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2;
+    for (const r of rows) {
+        const v = getter(r), t = Date.parse(r.timestamp);
+        if (!Number.isFinite(v)) { prev = null; continue; }
+        if (prev && t-prev.t <= 60000) {
+            ctx.beginPath(); ctx.moveTo(x(prev.t),y(prev.v));
+            if (stepped) ctx.lineTo(x(t),y(prev.v));
+            ctx.lineTo(x(t),y(v)); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(x(t),y(v),2,0,Math.PI*2); ctx.fill();
+        prev = {t,v};
+    }
+    const opts = {hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Asia/Kuala_Lumpur"};
+    ctx.fillStyle = "#64748b"; ctx.textAlign = "left";
+    ctx.fillText(new Date(first).toLocaleTimeString("en-MY",opts),left,254);
+    ctx.textAlign = "right";
+    ctx.fillText(new Date(last).toLocaleTimeString("en-MY",opts),right,254);
+}
+
+function drawCharts() {
+    const physical = el("deviceSelector").value === "aquareserve-esp32-01";
+    el("percentageWaterLegend").hidden = physical;
+    el("percentageWaterLegend").style.display = physical ? "none" : "";
+    el("water-chart").style.display = physical ? "none" : "";
+    el("physicalWaterTrends").hidden = !physical;
+    el("physicalWaterTrends").style.display = physical ? "" : "none";
+    el("waterChartNote").textContent = physical
+        ? "Physical float-switch states and calibrated roof-level estimates; no invented supply percentage."
+        : "Historical percentage readings for the supply and roof tanks.";
+    if (physical) {
+        hideChartTooltip("water-chart");
+        const states = {FAULT:0, LOW:1, AVAILABLE:2, FULL:3};
+        drawPhysicalTrend("supply-state-chart", r => Object.hasOwn(states,r.supply_state) ? states[r.supply_state] : null,
+            [[0,"FAULT"],[1,"LOW"],[2,"AVAILABLE"],[3,"FULL"]], "#0284c7", true);
+        drawPhysicalTrend("roof-state-chart", r => r.roof_tank_full === true ? 2 : r.roof_tank_full === false ? 1 : 0,
+            [[0,"UNKNOWN"],[1,"REFILL"],[2,"FULL"]], "#ea580c", true);
+        drawPhysicalTrend("distance-chart", r => r.ultrasonic_valid === true && isPercentage(r.roof_tank_level) && typeof r.ultrasonic_distance_cm === "number" && r.ultrasonic_distance_cm >= 2.50 && r.ultrasonic_distance_cm <= 16.04 ? r.roof_tank_level : null,
+            [[0,"0%"],[25,"25%"],[50,"50%"],[75,"75%"],[100,"100%"]], "#0d9488", false);
+    } else {
+        drawChart("water-chart", [
+            {key:"supply_tank_level",color:"#0284c7"},
+            {key:"roof_tank_level",color:"#ea580c"}
+        ]);
+    }
+    drawChart("soil-chart", [{key:"soil_moisture",color:"#16a34a"}]);
+}
+
+
+function renderAlerts(data) {
+
+    const container = el("alert-list");
+    const count = el("alert-count");
+    const alerts = data.alerts;
+
+    container.replaceChildren();
+
+    count.textContent = alerts.length + " active";
+
+    count.className = "badge " +
+        (alerts.length ? "offline" : "online");
+
+    if (!alerts.length) {
+
+        const message = document.createElement("p");
+
+        message.textContent = data.simulated
+            ? "No active alerts in simulated readings."
+            : "No active alerts detected.";
+
+        message.style.color = "#15803d";
+        container.appendChild(message);
+        return;
+    }
+
+    for (const alert of alerts) {
+
+        const item = document.createElement("div");
+
+        const colors = {
+            critical: ["#fef2f2", "#b91c1c"],
+            warning: ["#fff7e6", "#b45309"],
+            info: ["#eff6ff", "#1d4ed8"]
+        };
+
+        const color = colors[alert.severity] || colors.info;
+
+        item.style.background = color[0];
+        item.style.borderLeft = "4px solid " + color[1];
+        item.style.padding = "15px";
+        item.style.marginBottom = "10px";
+        item.style.borderRadius = "8px";
+
+        const title = document.createElement("strong");
+
+        title.textContent = alert.title +
+            (data.simulated ? " (simulated)" : "");
+
+        title.style.color = color[1];
+
+        const message = document.createElement("p");
+        message.textContent = alert.message;
+        message.style.margin = "8px 0 0";
+
+        item.appendChild(title);
+        item.appendChild(message);
+
+        container.appendChild(item);
+    }
+}
+
+
+let controlPending = false;
+let controlLatest = null;
+let controlStatus = null;
+
+const controlFields = {
+    SET_MODE: "operation_mode",
+    SET_PUMP1: "pump1_status",
+    SET_PUMP2: "pump2_status",
+    SET_LID: "lid_status"
+};
+
+function updateSimulationControls(latest, status) {
+
+    controlLatest = latest;
+    
+controlStatus = status;
+
+    const softwareSelected =
+        el("deviceSelector").value === "aquareserve-software-sim";
+
+    el("dataSourceLabel").textContent =
+        softwareSelected
+        ? "Software simulation"
+        : latest?.simulated
+            ? "ESP32 - simulated sensor readings"
+            : "Physical ESP32";
+
+    const protection = el("deviceSafety");
+
+    if (!softwareSelected) {
+
+        protection.textContent = status?.online === true && latest?.source === "physical_esp32"
+            ? (latest.safety_reason || (latest.low_water_protection === true ? "Low-water protection active" : "No reported protection warning"))
+            : "Hardware protection not verified";
+        protection.style.color = "#64748b";
+
+    } else if (!status || status.online !== true || !latest) {
+
+        protection.textContent = "Simulator offline";
+        protection.style.color = "#b45309";
+
+    } else if (latest.safety_reason) {
+
+        protection.textContent = latest.safety_reason;
+        protection.style.color = "#b45309";
+
+    } else {
+
+        protection.textContent = "No active protection warning";
+        protection.style.color = "#15803d";
+    }
+
+
+    const isSimulator =
+        el("deviceSelector").value === "aquareserve-software-sim";
+
+    const online = status && status.online === true;
+
+    const available =
+        isSimulator && online && latest &&
+        latest.simulated === true &&
+        latest.source === "software_simulator";
+
+    el("controlAvailability").textContent =
+        !isSimulator ? "Physical hardware: automatic mode only. Local safety arming is required." :
+        !online ? "Simulator offline — controls disabled." :
+        !available ? "Simulation data unavailable." :
+        latest.operation_mode === "AUTO" ? "Simulation: automatic mode." :
+        "Select AUTO to return the simulator to automatic mode.";
+
+    document.querySelectorAll("#simulationControls button")
+        .forEach(button => {
+
+            const command = button.dataset.command;
+            const value = button.dataset.value;
+
+            button.classList.toggle(
+                "active-control",
+                Boolean(latest &&
+                latest[controlFields[command]] === value)
+            );
+
+            button.disabled =
+                !available || controlPending ||
+                latest?.operation_mode === "AUTO";
+        });
+}
+
+async function sendSimulationCommand(command, value) {
+
+    if (controlPending) return;
+
+    controlPending = true;
+
+    const feedback = el("controlFeedback");
+    const previousTimestamp = controlLatest?.timestamp;
+
+    updateSimulationControls(controlLatest, controlStatus);
+
+    feedback.style.color = "#475569";
+    feedback.textContent = "Sending command...";
+
+    try {
+        const response = await fetch("/api/simulation/control", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-AquaReserve-Control": "1",
+                "X-CSRF-Token": document.querySelector(
+                    'meta[name="csrf-token"]'
+                ).content
+            },
+            body: JSON.stringify({
+                device_id: "aquareserve-software-sim",
+                simulated: true,
+                command: command,
+                value: value
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Control command failed");
+        }
+
+        feedback.textContent =
+            "Command accepted. Waiting for updated telemetry...";
+
+        
+        let acknowledgement = null;
+
+        feedback.textContent = "Waiting for device acknowledgement...";
+
+        for (let i = 0; i < 8; i++) {
+
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            const ack = await getJSON(
+                "/api/simulation/commands/" +
+                encodeURIComponent(result.command_id)
+            );
+
+            if (ack.status !== "pending") {
+                acknowledgement = ack;
+                break;
+            }
+        }
+
+        if (!acknowledgement) {
+
+            feedback.style.color = "#b45309";
+            feedback.textContent =
+                "Command sent, but acknowledgement not received.";
+
+        } else if (acknowledgement.status === "applied") {
+
+            feedback.style.color = "#15803d";
+            feedback.textContent =
+                "Simulator confirmed: " + acknowledgement.actual_value;
+
+        } else {
+
+            feedback.style.color = "#b91c1c";
+            feedback.textContent =
+                "Command not applied: " + acknowledgement.reason;
+        }
+
+        refreshControlHistory();
+
+    } catch (error) {
+
+        feedback.style.color = "#b91c1c";
+        feedback.textContent = error.message;
+
+    } finally {
+
+        controlPending = false;
+        updateSimulationControls(controlLatest, controlStatus);
+        refreshDashboard();
+    }
+}
+
+document.querySelectorAll("#simulationControls button")
+    .forEach(button => {
+        button.disabled = true;
+        button.addEventListener("click", () => {
+            sendSimulationCommand(
+                button.dataset.command,
+                button.dataset.value
+            );
+        });
+    });
+
+
+const historyBoolean = (value, yes, no) => {
+    const state = sensorBoolean(value);
+    return state === true ? yes : state === false ? no : "Unknown";
+};
+
+const historyValue = value =>
+    value === null || value === undefined || value === "" ? "Unknown" : String(value);
+
+let deviceHistoryLoading = false;
+
+function updateDeviceHistoryExport() {
+    const params = new URLSearchParams({
+        device_id: el("deviceSelector").value,
+        period: el("deviceHistoryPeriod").value
+    });
+    el("deviceHistoryExport").href = "/api/telemetry/export?" + params.toString();
+}
+
+el("deviceHistoryPeriod").addEventListener("change", updateDeviceHistoryExport);
+
+function renderDeviceHistory(rows, physical) {
+    const headers = physical
+        ? ["Time (MYT)", "Supply state / floats", "Roof float / refill", "Raw distance",
+           "Rain", "Soil moisture / condition", "Irrigation demand", "Pump 1 command",
+           "Pump 2 command", "Lid command", "Protection / safety"]
+        : ["Time (MYT)", "Supply level", "Roof level", "Soil moisture", "Rain",
+           "Pump 1 status", "Pump 2 status", "Lid status", "Safety"];
+    const header = el("deviceHistoryHeaders");
+    const body = el("deviceHistoryRows");
+    const fragment = document.createDocumentFragment();
+
+    header.replaceChildren();
+    for (const label of headers) {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.style.padding = "12px";
+        cell.textContent = label;
+        header.appendChild(cell);
+    }
+
+    for (const item of rows.slice().reverse()) {
+        const timestamp = item.timestamp && Number.isFinite(Date.parse(item.timestamp))
+            ? formatTime(item.timestamp) : "Unknown";
+        const cm = item.ultrasonic_distance_cm;
+        const distance = typeof cm === "number" && Number.isFinite(cm) && cm >= 2 && cm <= 400
+            ? cm.toFixed(1) + " cm" : "Unavailable";
+        const values = physical
+            ? [
+                timestamp,
+                historyValue(item.supply_state) + "\nF1: " + historyBoolean(item.supply_water_sufficient, "Sufficient", "Low")
+                    + " | F2: " + historyBoolean(item.supply_tank_full, "Full", "Not full"),
+                "F3: " + historyBoolean(item.roof_tank_full, "Full", "Not full")
+                    + "\nRefill: " + historyBoolean(item.refill_required, "Required", "Not required"),
+                distance,
+                historyBoolean(item.rain_detected, "Detected", "No rain"),
+                formatPercentage(item.soil_moisture) + "\n" + historyValue(item.soil_condition),
+                historyBoolean(item.irrigation_required, "Required", "Not required"),
+                historyValue(item.pump1_status),
+                historyValue(item.pump2_status),
+                historyValue(item.lid_status),
+                historyBoolean(item.low_water_protection, "Active", "Inactive")
+                    + (item.safety_reason ? "\n" + item.safety_reason : "")
+            ]
+            : [
+                timestamp, formatPercentage(item.supply_tank_level),
+                formatPercentage(item.roof_tank_level), formatPercentage(item.soil_moisture),
+                historyBoolean(item.rain_detected, "Detected", "No rain"),
+                historyValue(item.pump1_status), historyValue(item.pump2_status),
+                historyValue(item.lid_status), item.safety_reason || "—"
+            ];
+        const row = document.createElement("tr");
+        row.style.borderBottom = "1px solid #e2e8f0";
+        values.forEach((value, index) => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            cell.style.padding = "12px";
+            cell.style.verticalAlign = "top";
+            cell.style.whiteSpace = index === 0 ? "nowrap" : "pre-line";
+            if (value === "ON" || value === "OPEN") {
+                cell.style.color = "#0369a1";
+                cell.style.fontWeight = "600";
+            }
+            if (physical && index === 1 && ["LOW", "FAULT"].includes(item.supply_state)) {
+                cell.style.color = "#b91c1c";
+            }
+            row.appendChild(cell);
+        });
+        fragment.appendChild(row);
+    }
+    body.replaceChildren(fragment);
+}
+
+async function refreshDeviceHistory() {
+    const selected = el("deviceSelector").value;
+    const physical = selected === "aquareserve-esp32-01";
+    const message = el("deviceHistoryMessage");
+
+    el("deviceHistoryHeading").textContent = physical ? "Physical ESP32 sensor history" : "ESP32 test sensor history";
+    el("deviceHistoryDescription").textContent = physical
+        ? "Latest 50 stored readings. Tank states come from float switches; distance is raw, soil moisture is relative, and actuator states are firmware commands, not measured movement."
+        : "Latest 50 stored readings from the legacy ESP32 test device.";
+    updateDeviceHistoryExport();
+
+    if (deviceHistoryLoading) return;
+    deviceHistoryLoading = true;
+    try {
+        const data = await getJSON("/api/telemetry/history?" + new URLSearchParams({
+            device_id: selected, limit: "50"
+        }));
+        if (el("deviceSelector").value !== selected) return;
+        if (!Array.isArray(data)) throw new Error("Invalid history response");
+        const rows = data.filter(item => item && item.device_id === selected &&
+            (!physical || (item.simulated === false && item.source === "physical_esp32" && item.schema_version === 2)));
+        renderDeviceHistory(rows, physical);
+        message.textContent = rows.length
+            ? rows.length + " stored readings • Newest first"
+            : "No stored readings for this device yet.";
+    } catch (error) {
+        if (el("deviceSelector").value !== selected) return;
+        message.textContent = "Unable to refresh sensor history. Any displayed records are from the last successful request.";
+    } finally {
+        deviceHistoryLoading = false;
+    }
+}
+
+async function refreshControlHistory() {
+
+    const selected =
+        el("deviceSelector").value === "aquareserve-software-sim";
+
+    el("simulatorCommandHistory").hidden = !selected;
+    el("deviceTelemetryHistory").hidden = selected;
+
+    if (!selected) {
+        await refreshDeviceHistory();
+        return;
+    }
+
+    const body = el("controlHistoryRows");
+
+    try {
+
+        const result = await getJSON("/api/simulation/commands");
+
+        body.replaceChildren();
+
+        const labels = {
+            SET_MODE: "Operation mode",
+            SET_PUMP1: "Pump 1",
+            SET_PUMP2: "Pump 2",
+            SET_LID: "Collection lid"
+        };
+
+        for (const item of result.history) {
+
+            const row = document.createElement("tr");
+
+            row.style.borderBottom = "1px solid #e2e8f0";
+
+            const values = [
+                formatTime(item.timestamp),
+                labels[item.command] || item.command,
+                item.requested_value,
+                item.actual_value,
+                item.status === "applied" ? "Applied" : "Not applied",
+                item.reason || "-"
+            ];
+
+            values.forEach((value, index) => {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = value ?? "-";
+                cell.style.padding = "12px";
+
+                if (index === 4) {
+
+                    cell.style.fontWeight = "600";
+
+                    cell.style.color =
+                        item.status === "applied"
+                        ? "#15803d" : "#b91c1c";
+                }
+
+                row.appendChild(cell);
+            });
+
+            body.appendChild(row);
+        }
+
+        el("historyMessage").textContent =
+            result.history.length
+            ? ""
+            : "No acknowledged commands yet.";
+
+    } catch (error) {
+
+        el("historyMessage").textContent =
+            "Control history temporarily unavailable.";
+    }
+}
+
+
+async function refreshIntelligence() {
+
+    const container = el("intelligenceList");
+
+    try {
+
+        const device = encodeURIComponent(
+            el("deviceSelector").value
+        );
+
+        const data = await getJSON(
+            "/api/intelligence/insights?device_id=" + device
+        );
+
+        container.replaceChildren();
+
+        const styles = {
+            critical: ["#b91c1c", "#fef2f2", "Critical"],
+            warning: ["#b45309", "#fffbeb", "Attention"],
+            info: ["#0369a1", "#eff6ff", "Recommendation"],
+            success: ["#15803d", "#f0fdf4", "Normal"]
+        };
+
+        for (const insight of data.insights) {
+
+            const style = styles[insight.severity] || styles.info;
+
+            const card = document.createElement("div");
+
+            Object.assign(card.style, {
+                background: style[1],
+                borderLeft: "4px solid " + style[0],
+                borderRadius: "8px",
+                padding: "16px",
+                marginTop: "12px"
+            });
+
+            const badge = document.createElement("div");
+
+            badge.textContent = style[2];
+            badge.style.color = style[0];
+            badge.style.fontSize = "12px";
+            badge.style.fontWeight = "600";
+
+            const heading = document.createElement("h3");
+
+            heading.textContent = insight.title;
+            heading.style.margin = "8px 0";
+
+            const message = document.createElement("div");
+
+            message.textContent = insight.message;
+            message.style.color = "#475569";
+            message.style.fontSize = "14px";
+
+            card.append(badge, heading, message);
+
+            container.appendChild(card);
+        }
+
+    } catch (error) {
+
+        container.textContent =
+            "Intelligent insights temporarily unavailable.";
+    }
+}
+
+
+async function refreshAnomalies() {
+
+    const container = el("anomalyList");
+    const summary = el("anomalySummary");
+    const selected = el("deviceSelector").value;
+
+    try {
+
+        const data = await getJSON(
+            "/api/intelligence/anomalies?device_id=" +
+            encodeURIComponent(selected)
+        );
+
+        if (el("deviceSelector").value !== selected) return;
+
+        container.replaceChildren();
+
+        if (data.status === "offline" ||
+            data.status === "no_data") {
+
+            summary.textContent =
+                "Analysis paused: live telemetry unavailable.";
+
+            return;
+        }
+
+        summary.textContent =
+            data.records_analysed + " readings analysed | " +
+            data.anomaly_count + " potential anomalies";
+
+        if (!data.anomalies.length) {
+
+            const message = document.createElement("div");
+
+            const enough = data.status !== "insufficient_data";
+
+            message.textContent = enough
+                ? "No unusual sensor behaviour detected."
+                : "Collecting additional readings for analysis.";
+
+            message.style.background =
+                enough ? "#f0fdf4" : "#eff6ff";
+
+            message.style.color =
+                enough ? "#15803d" : "#0369a1";
+
+            message.style.padding = "16px";
+            message.style.borderRadius = "8px";
+
+            container.appendChild(message);
+
+            return;
+        }
+
+        for (const item of data.anomalies) {
+
+            const card = document.createElement("div");
+            const warning = item.severity === "warning";
+
+            Object.assign(card.style, {
+                background: warning ? "#fffbeb" : "#eff6ff",
+                borderLeft: "4px solid " +
+                    (warning ? "#d97706" : "#0284c7"),
+                padding: "16px",
+                borderRadius: "8px",
+                marginTop: "10px"
+            });
+
+            const heading = document.createElement("strong");
+
+            heading.textContent =
+                item.sensor + " — " + item.title;
+
+            heading.style.color =
+                warning ? "#b45309" : "#0369a1";
+
+            const message = document.createElement("p");
+
+            message.textContent = item.message;
+            message.style.fontSize = "14px";
+            message.style.marginBottom = "0";
+
+            card.append(heading, message);
+            container.appendChild(card);
+        }
+
+    } catch (error) {
+
+        if (el("deviceSelector").value !== selected) return;
+
+        container.replaceChildren();
+
+        summary.textContent =
+            "Anomaly analysis temporarily unavailable.";
+    }
+}
+
+
+async function refreshPredictions() {
+
+    const container = el("predictionResults");
+
+    try {
+
+        const device = encodeURIComponent(
+            el("deviceSelector").value
+        );
+
+        const data = await getJSON(
+            "/api/intelligence/predictions?device_id=" + device
+        );
+
+        container.replaceChildren();
+
+        if (data.status !== "online") {
+
+            container.textContent =
+                data.status === "calibration_required"
+                ? "Valid calibrated readings are required."
+                : "Prediction unavailable: live data required.";
+
+            return;
+        }
+
+        for (const item of data.predictions) {
+
+            const card = document.createElement("div");
+
+            Object.assign(card.style, {
+                border: "1px solid #dbe5eb",
+                borderRadius: "12px",
+                padding: "20px",
+                background: "#f8fafc"
+            });
+
+            const title = document.createElement("h3");
+            title.textContent = item.label;
+            title.style.marginTop = "0";
+
+            const trend = document.createElement("strong");
+
+            trend.textContent = item.trend;
+            trend.style.fontSize = "22px";
+
+            trend.style.color =
+                item.trend === "Decreasing" ? "#b45309"
+                : item.trend === "Increasing" ? "#0284c7"
+                : "#64748b";
+
+            const details = document.createElement("p");
+
+            if (item.status === "predicted") {
+
+                details.textContent =
+                    item.target + "% threshold expected in approximately " +
+                    item.minutes_remaining + " min, if current conditions continue.";
+
+            } else if (item.status === "threshold_reached") {
+
+                details.textContent =
+                    "The directional threshold has already been reached.";
+
+            } else if (item.status === "measurement_unavailable") {
+
+                details.textContent =
+                    "No valid calibrated measurement is currently available.";
+
+            } else if (item.status === "stable") {
+
+                details.textContent =
+                    "The measured value is relatively stable.";
+
+            } else if (item.status === "uncertain") {
+
+                details.textContent =
+                    "Readings are fluctuating. A reliable forecast is unavailable.";
+
+            } else if (item.status === "beyond_horizon") {
+
+                details.textContent =
+                    "Threshold is not expected within the 5-minute forecast horizon.";
+
+            } else {
+
+                details.textContent =
+                    "Collecting readings under consistent operating conditions.";
+            }
+
+            details.style.color = "#475569";
+            details.style.lineHeight = "1.5";
+
+            const statistics = document.createElement("small");
+
+            statistics.textContent =
+                "Samples: " + item.samples +
+                (
+                    item.rate !== null
+                    ? " | Rate: " + item.rate + " pp/min"
+                    : ""
+                ) +
+                (
+                    item.r_squared !== null
+                    ? " | R²: " + item.r_squared
+                    : ""
+                );
+
+            statistics.style.color = "#64748b";
+
+            card.append(title, trend, details, statistics);
+            container.appendChild(card);
+        }
+
+    } catch (error) {
+
+        container.textContent =
+            "Predictive analytics temporarily unavailable.";
+    }
+}
+
+
+let lastDailyRefresh = 0;
+let dailyLoading = false;
+
+async function refreshDailyAnalytics() {
+
+    if (dailyLoading ||
+        Date.now() - lastDailyRefresh < 60000) return;
+
+    dailyLoading = true;
+
+    const container = el("dailyAnalyticsCards");
+
+    try {
+
+        const device = encodeURIComponent(
+            el("deviceSelector").value
+        );
+
+        const data = await getJSON(
+            "/api/analytics/daily?device_id=" + device
+        );
+
+        container.replaceChildren();
+
+        if (data.status !== "success") {
+
+            container.textContent =
+                "No operational statistics available.";
+
+            return;
+        }
+
+        el("dailyAnalyticsDate").textContent =
+            data.date + " (MYT) | " + data.sample_count +
+            " recorded readings";
+
+        const metrics = [
+            ["Rainwater collection",
+             data.collection_minutes + " min", "#0284c7"],
+
+            ["Water transfer",
+             data.transfer_minutes + " min", "#ea580c"],
+
+            ["Irrigation duration",
+             data.irrigation_minutes + " min", "#16a34a"],
+
+            ["Irrigation cycles",
+             data.irrigation_cycles, "#16a34a"],
+
+            ["Average soil moisture",
+             data.average_soil_moisture !== null
+             ? data.average_soil_moisture + "%" : "No data",
+             "#16a34a"],
+
+            ["Monitoring coverage",
+             data.monitoring_minutes + " min", "#64748b"]
+        ];
+
+        for (const metric of metrics) {
+
+            const card = document.createElement("div");
+
+            Object.assign(card.style, {
+                border: "1px solid #dbe5eb",
+                borderRadius: "12px",
+                padding: "20px",
+                background: "#f8fafc"
+            });
+
+            const label = document.createElement("div");
+
+            label.textContent = metric[0];
+            label.style.color = "#64748b";
+            label.style.fontSize = "14px";
+
+            const value = document.createElement("h2");
+
+            value.textContent = metric[1];
+            value.style.color = metric[2];
+            value.style.margin = "12px 0 0";
+            value.style.fontSize = "26px";
+
+            card.append(label, value);
+            container.appendChild(card);
+        }
+
+        lastDailyRefresh = Date.now();
+
+    } catch (error) {
+
+        el("dailyAnalyticsDate").textContent =
+            "Daily analytics temporarily unavailable.";
+
+    } finally {
+
+        dailyLoading = false;
+    }
+}
+
+async function refreshDashboard() {
+
+    if (refreshing) return;
+    refreshing = true;
+
+    const selectedId = el("deviceSelector").value;
+    const physicalSelected = selectedId === "aquareserve-esp32-01";
+
+    refreshControlHistory();
+    refreshPhysicalTrends();
+
+    try {
+        const limit = el("limit").value;
+        const device = encodeURIComponent(selectedId);
+
+        // Keep the latest reading as the primary request. A missing physical
+        // device reading must not make the entire dashboard collapse.
+        let latest = null;
+        let latestError = null;
+
+        try {
+            latest = await getJSON(
+                "/api/telemetry/latest?device_id=" + device
+            );
+        } catch (error) {
+            latestError = error;
+        }
+
+        const safeRequest = async url => {
+            try {
+                return await getJSON(url);
+            } catch (error) {
+                console.warn("Dashboard request unavailable:", url, error);
+                return null;
+            }
+        };
+
+        const [statusResult, historyResult, alertResult] = await Promise.all([
+            safeRequest("/api/device/status?device_id=" + device),
+            safeRequest("/api/telemetry/smoothed?limit=" + limit + "&device_id=" + device),
+            safeRequest("/api/alerts?device_id=" + device)
+        ]);
+
+        const status = statusResult || {online: false};
+        const latestMatchesDevice =
+            latest && latest.device_id === selectedId;
+
+        const isPhysicalDevice =
+            physicalSelected &&
+            latestMatchesDevice &&
+            latest.simulated === false &&
+            latest.source === "physical_esp32" &&
+            Number(latest.schema_version) === 2;
+
+        // Physical hardware is allowed to be disconnected while the kit is
+        // not with the team. Show a deliberate offline state instead of
+        // leaving the dashboard stuck on "Loading..." or "Data unavailable".
+        if (physicalSelected && !isPhysicalDevice) {
+            records = Array.isArray(historyResult?.records)
+                ? historyResult.records : [];
+
+            updateSimulationControls(null, status);
+
+            el("connection").textContent = "Device offline";
+            el("connection").className = "badge offline";
+
+            el("dataSourceLabel").textContent = "Physical ESP32";
+            el("deviceSafety").textContent =
+                "Waiting for physical sensor telemetry";
+            el("deviceSafety").style.color = "#b45309";
+
+            el("supplyTankVisual").hidden = true;
+            el("supplyFloatVisual").hidden = false;
+            setText("supply-value", "UNKNOWN");
+            setFloatIndicator("supplyHighFloat", null);
+            setFloatIndicator("supplyFullFloat", null);
+            setText(
+                "supply-smooth",
+                "Float-switch readings unavailable — no percentage sensor"
+            );
+
+            el("roofTankVisual").hidden = true;
+            setText("roof-value", "UNKNOWN");
+            setMeter("roof-water", null, "height");
+            setText("roof-smooth", "Ultrasonic reading unavailable");
+
+            setText("soil-value", "No live reading");
+            setMeter("soil-fill", null, "width");
+            setText("soil-smooth", "Soil sensor reading unavailable");
+
+            setText("rain", "--");
+            setText("lid", "--");
+            setText("pump1", "--");
+            setText("pump2", "--");
+            setText("mode", "--");
+            setText("device", selectedId);
+            setText("updated", "--");
+
+            el("notice").hidden = false;
+            el("notice").textContent =
+                "Physical ESP32 selected — no live telemetry is available while the hardware kit is disconnected.";
+
+            el("alert-count").textContent = "Unavailable";
+            el("alert-count").className = "badge";
+            el("alert-list").textContent =
+                "Alerts cannot be evaluated until physical sensor readings are received.";
+
+            el("intelligenceList").textContent =
+                "Live physical readings are required to generate current recommendations.";
+            el("anomalySummary").textContent =
+                "Analysis paused: physical sensor telemetry is unavailable.";
+            el("anomalyList").replaceChildren();
+            el("predictionResults").textContent =
+                "Predictions are unavailable until physical readings are received.";
+            el("dailyAnalyticsDate").textContent =
+                "Daily statistics will be available after physical telemetry is received.";
+            el("dailyAnalyticsCards").replaceChildren();
+
+            drawCharts();
+            return;
+        }
+
+        if (!latest || !latestMatchesDevice) {
+            throw latestError || new Error("No matching telemetry is available.");
+        }
+
+        records = Array.isArray(historyResult?.records)
+            ? historyResult.records : [];
+
+        const smooth = records.length
+            ? (records[records.length - 1].smoothed || {})
+            : {};
+
+        updateSimulationControls(latest, status);
+
+        // Refresh supporting panels independently. A failure in one
+        // analytics endpoint must not blank the live sensor dashboard.
+        refreshIntelligence();
+        refreshPredictions();
+        refreshDailyAnalytics();
+        refreshAnomalies();
+
+        if (Array.isArray(alertResult?.alerts)) {
+            renderAlerts(alertResult);
+        } else {
+            el("alert-count").textContent = "Unavailable";
+            el("alert-count").className = "badge";
+            el("alert-list").textContent =
+                "Alert information is temporarily unavailable.";
+        }
+
+        if (isPhysicalDevice) {
+            // SUPPLY TANK: two float switches only. No percentage is inferred.
+            el("supplyTankVisual").hidden = true;
+            el("supplyFloatVisual").hidden = false;
+
+            const supplyState = ({LOW: "LOW WATER", AVAILABLE: "WATER AVAILABLE", FULL: "FULL", FAULT: "SENSOR FAULT"})[latest.supply_state] || "UNKNOWN";
+
+            setText("supply-value", supplyState);
+            setFloatIndicator("supplyHighFloat", latest.supply_water_sufficient);
+            setFloatIndicator("supplyFullFloat", latest.supply_tank_full);
+            setText(
+                "supply-smooth",
+                "High/low float-switch monitoring | No percentage measurement"
+            );
+
+            // F3 controls roof refill; ultrasonic percentage is secondary.
+            const roofValid = latest.ultrasonic_valid === true && isPercentage(latest.roof_tank_level);
+            const f3 = sensorBoolean(latest.roof_tank_full);
+            const refill = sensorBoolean(latest.refill_required);
+            const roofState = f3 === true ? "FULL" : refill === true ? "REFILL REQUIRED" : f3 === false ? "NOT FULL" : "UNKNOWN";
+            const distance = latest.ultrasonic_distance_cm;
+            const distanceValid = typeof distance === "number" && Number.isFinite(distance) && distance >= 2 && distance <= 400;
+            setText("roof-value", roofState);
+            el("roofTankVisual").hidden = !roofValid;
+            setMeter("roof-water", roofValid ? latest.roof_tank_level : null, "height");
+            setText("roof-smooth", "F3: " + (f3 === true ? "Full" : f3 === false ? "Not full" : "Unknown") + " | " + (distanceValid ? "Raw distance: " + distance.toFixed(1) + " cm" : "Distance unavailable") + " | " + (roofValid ? "Estimated level: " + formatPercentage(latest.roof_tank_level) : "Percentage not validated"));
+
+            // SOIL: percentage-based sensor.
+            setText("soil-value", formatPercentage(latest.soil_moisture));
+            setMeter("soil-fill", latest.soil_moisture, "width");
+            setText(
+                "soil-smooth",
+                "Relative moisture estimate | Soil condition: " + (latest.soil_condition || "UNKNOWN")
+            );
+
+        } else {
+            // Existing simulator and legacy test display.
+            el("roofTankVisual").hidden = false;
+            el("supplyTankVisual").hidden = false;
+            el("supplyFloatVisual").hidden = true;
+
+            setText("supply-value",
+                formatPercentage(latest.supply_tank_level));
+
+            setText("roof-value",
+                formatPercentage(latest.roof_tank_level));
+
+            setText("soil-value",
+                formatPercentage(latest.soil_moisture));
+
+            setMeter("supply-water",
+                latest.supply_tank_level, "height");
+
+            setMeter("roof-water",
+                latest.roof_tank_level, "height");
+
+            setMeter("soil-fill",
+                latest.soil_moisture, "width");
+
+            setText("supply-smooth",
+                "Moving average: " +
+                formatPercentage(smooth.supply_tank_level));
+
+            setText("roof-smooth",
+                "Moving average: " +
+                formatPercentage(smooth.roof_tank_level));
+
+            setText("soil-smooth",
+                "Moving average: " +
+                formatPercentage(smooth.soil_moisture));
+        }
+
+        setText("rain", latest.rain_detected === true
+            ? "Detected"
+            : latest.rain_detected === false
+                ? "No rain"
+                : "--");
+
+        setText("lid", latest.lid_status);
+        for (const id of ["lid", "pump1", "pump2"]) {
+            el(id).previousElementSibling.title = isPhysicalDevice ? "Firmware-commanded state, not independent actuator feedback" : "";
+        }
+        setText("pump1", latest.pump1_status);
+        setText("pump2", latest.pump2_status);
+        setText("mode", latest.operation_mode);
+        setText("device", latest.device_id);
+        setText("updated", formatTime(latest.timestamp));
+
+        const online = status.online === true;
+        el("connection").textContent =
+            online ? "Device online" : "Device offline";
+        el("connection").className =
+            "badge " + (online ? "online" : "offline");
+
+        const notices = [];
+
+        if (latest.simulated) {
+            notices.push("Simulated sensor readings");
+        }
+
+        if (!online) {
+            notices.push("Device offline — displaying last stored readings");
+        }
+
+        el("notice").textContent = notices.join(" | ");
+        el("notice").hidden = notices.length === 0;
+
+        drawCharts();
+
+    } catch (error) {
+        console.error(error);
+
+        el("connection").textContent =
+            physicalSelected ? "Device offline" : "Data unavailable";
+        el("connection").className = "badge offline";
+
+        el("notice").hidden = false;
+        el("notice").textContent = physicalSelected
+            ? "Physical ESP32 telemetry is not currently available. The hardware kit may be disconnected."
+            : "Unable to refresh simulator data. Any displayed readings may be outdated.";
+
+        if (physicalSelected) {
+            // Keep physical-device UI informative even if the API returns
+            // an error instead of an empty telemetry response.
+            el("dataSourceLabel").textContent = "Physical ESP32";
+            el("deviceSafety").textContent = "Waiting for hardware telemetry";
+            el("deviceSafety").style.color = "#b45309";
+            el("supplyTankVisual").hidden = true;
+            el("supplyFloatVisual").hidden = false;
+            setText("supply-value", "UNKNOWN");
+            setFloatIndicator("supplyHighFloat", null);
+            setFloatIndicator("supplyFullFloat", null);
+            setText("supply-smooth", "Float-switch readings unavailable");
+            el("roofTankVisual").hidden = true;
+            setText("roof-value", "UNKNOWN");
+            setMeter("roof-water", null, "height");
+            setText("roof-smooth", "Ultrasonic reading unavailable");
+            setText("soil-value", "No live reading");
+            setMeter("soil-fill", null, "width");
+            setText("soil-smooth", "Soil sensor reading unavailable");
+            setText("device", selectedId);
+            setText("updated", "--");
+            updateSimulationControls(null, {online: false});
+        } else {
+            el("alert-count").textContent = "Unknown";
+            el("alert-count").className = "badge";
+            el("alert-list").textContent =
+                "Unable to evaluate current alerts.";
+        }
+
+        drawCharts();
+
+    } finally {
+        refreshing = false;
+    }
+}
+
+el("deviceSelector").value = "aquareserve-esp32-01";
+
+el("deviceSelector").addEventListener("change", function() {
+    const url = new URL(window.location.href);
+    url.searchParams.set("device_id", el("deviceSelector").value);
+    window.location.href = url.toString();
+});
+
+el("view").addEventListener("change", drawCharts);
+el("limit").addEventListener("change", refreshDashboard);
+window.addEventListener("resize", drawCharts);
+
+
+installChartInteractions();
+refreshDashboard();
+setInterval(refreshDashboard, 5000);
+
+
+el("sensorExportButton").addEventListener("click", function() {
+
+    const params = new URLSearchParams({
+        device_id: el("deviceSelector").value,
+        period: el("sensorExportPeriod").value
+    });
+
+    window.location.href =
+        "/api/telemetry/export?" + params.toString();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Control History | AquaReserve</title>
+
+    <link rel="icon" href="/static/aquareserve-logo.svg">
+
+    <style>
+        * { box-sizing:border-box; }
+
+        body {
+            margin:0;
+            background:#f0f4f8;
+            color:#112c3d;
+            font-family:Arial,sans-serif;
+        }
+
+        header {
+            padding:24px 5%;
+            background:#112c3d;
+            color:white;
+            display:flex;
+            align-items:center;
+            gap:14px;
+        }
+
+        header img { width:48px; }
+        header h1 { margin:0; }
+        header h1 span { color:#38bdf8; }
+
+        main {
+            max-width:1500px;
+            margin:30px auto;
+            padding:0 24px;
+        }
+
+        .toolbar {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            flex-wrap:wrap;
+            gap:16px;
+            margin-bottom:20px;
+        }
+
+        .button {
+            display:inline-block;
+            background:#0284c7;
+            color:white;
+            padding:12px 18px;
+            border-radius:9px;
+            text-decoration:none;
+            font-size:14px;
+            font-weight:600;
+        }
+
+        .secondary {
+            background:white;
+            color:#112c3d;
+            border:1px solid #cbd5e1;
+        }
+
+        .card {
+            background:white;
+            border:1px solid #dce5eb;
+            border-radius:16px;
+            overflow:hidden;
+        }
+
+        table {
+            width:100%;
+            border-collapse:collapse;
+            text-align:left;
+            font-size:14px;
+        }
+
+        th {
+            background:#eaf1f6;
+            padding:16px;
+        }
+
+        td {
+            padding:16px;
+            border-bottom:1px solid #e2e8f0;
+        }
+
+        tr:hover td { background:#f8fafc; }
+
+        .applied {
+            color:#15803d;
+            font-weight:600;
+        }
+
+        .not-applied {
+            color:#b91c1c;
+            font-weight:600;
+        }
+
+        .pagination {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            flex-wrap:wrap;
+            gap:16px;
+            padding:20px;
+        }
+
+        .muted {
+            color:#64748b;
+            font-size:14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <img src="/static/aquareserve-logo.svg" alt="">
+    <h1>Aqua<span>Reserve</span></h1>
+</header>
+
+<main>
+
+    <div class="toolbar">
+
+        <div>
+            <h2>Control history</h2>
+            <p class="muted">
+                {{ total }} acknowledged simulation commands
+            </p>
+        </div>
+
+        <div>
+            <a href="/dashboard" class="button secondary">
+                Back to dashboard
+            </a>
+
+            <a href="/api/simulation/commands/export"
+               class="button">
+                Export CSV
+            </a>
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div style="overflow-x:auto;">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp (MYT)</th>
+                        <th>Command</th>
+                        <th>Requested</th>
+                        <th>Actual</th>
+                        <th>Result</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td>{{ row.timestamp }}</td>
+                        <td>{{ row.command }}</td>
+                        <td>{{ row.requested }}</td>
+                        <td>{{ row.actual }}</td>
+
+                        <td class="{{ 'applied' if row.status == 'applied' else 'not-applied' }}">
+                            {{ 'Applied' if row.status == 'applied' else 'Not applied' }}
+                        </td>
+
+                        <td>{{ row.reason }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6">
+                            No commands available on this page.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="pagination">
+
+            {% if page > 1 %}
+            <a class="button secondary"
+               href="?page={{ page - 1 }}">
+                Previous
+            </a>
+            {% else %}
+            <span class="muted">Previous</span>
+            {% endif %}
+
+            <span>Page {{ page }} of {{ total_pages }}</span>
+
+            {% if page < total_pages %}
+            <a class="button secondary"
+               href="?page={{ page + 1 }}">
+                Next
+            </a>
+            {% else %}
+            <span class="muted">Next</span>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

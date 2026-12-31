@@ -1,0 +1,33 @@
+# Local secrets / generated credentials
+**/secrets.h
+.env
+.env.*
+!.env.example
+credentials.json
+web-auth
+web-auth.json
+web-password
+control-password
+simulator-password
+*.key
+*.pem
+*.p12
+*.pfx
+# Local runtime / generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.log
+*.ctl
+*.sock
+*.bak*
+*.before-*
+*.pre-*
+backup*/
+*.zip
+*.tar.gz
+*.csv
+*.bson
+.vscode/
+.DS_Store

@@ -1,0 +1,280 @@
+:root {
+    --aq-navy: #112c3d;
+    --aq-blue: #0284c7;
+    --aq-violet: #ea580c;
+    --aq-green: #16a34a;
+    --aq-border: #dce5eb;
+}
+
+body {
+    background: #f1f5f9;
+}
+
+main {
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+header {
+    background: var(--aq-navy);
+}
+
+.aq-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px;
+    background: white;
+    border: 1px solid var(--aq-border);
+    border-radius: 14px;
+    margin-bottom: 20px;
+}
+
+.aq-nav-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    gap: 9px;
+    padding: 13px 20px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+}
+
+.aq-nav-button:hover {
+    background: #f1f5f9;
+    color: var(--aq-navy);
+}
+
+.aq-nav-button.active {
+    background: #e0f2fe;
+    color: #0369a1;
+    border-color: #bae6fd;
+}
+
+.aq-tab-panel[hidden] {
+    display: none !important;
+}
+
+.aq-tab-panel {
+    padding-top: 4px;
+}
+
+.aq-page-title {
+    margin: 6px 0 22px;
+    font-size: 27px;
+    font-weight: 700;
+    color: var(--aq-navy);
+}
+
+.aq-tab-panel .card {
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(17,44,61,.035);
+}
+
+.aq-icon {
+    width: 17px;
+    height: 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+.aq-icon svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.aq-heading-icon {
+    color: var(--aq-blue);
+    margin-right: 8px;
+}
+
+.aq-metric-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.aq-tank {
+    position: relative;
+    border-radius: 14px 14px 18px 18px !important;
+    border: 2px solid #a9becb !important;
+    background: repeating-linear-gradient(
+        to bottom,
+        #e9f1f6 0%,
+        #e9f1f6 24%,
+        #cbdce6 24%,
+        #cbdce6 25%
+    ) !important;
+    overflow: hidden;
+}
+
+#supply-water {
+    background: linear-gradient(
+        180deg, #38bdf8, #0284c7
+    );
+}
+
+#roof-water {
+    background: linear-gradient(
+        180deg, #fb923c, #c2410c
+    );
+}
+
+#supply-value {
+    color: var(--aq-blue);
+}
+
+#roof-value {
+    color: var(--aq-violet);
+}
+
+#soil-value {
+    color: var(--aq-green);
+}
+
+.aq-tab-panel .toolbar {
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 650px) {
+
+    .aq-navigation {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+    }
+
+    .aq-nav-button {
+        padding: 12px;
+    }
+
+    .aq-page-title {
+        font-size: 23px;
+    }
+
+    .aq-tab-panel .card {
+        padding: 18px;
+    }
+
+    .device-toolbar {
+        align-items: stretch !important;
+    }
+}
+
+/* Compact dashboard header */
+
+header {
+    padding: 14px 3% !important;
+    gap: 18px;
+}
+
+header .aqua-brand {
+    font-size: 28px;
+    margin: 0 0 4px;
+}
+
+header .aqua-logo {
+    width: 40px;
+    height: 44px;
+}
+
+header p {
+    margin: 3px 0 0;
+    font-size: 14px;
+}
+
+.aq-header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.aq-auth-actions {
+    display: flex !important;
+    align-items: center;
+    gap: 12px !important;
+    padding: 0 !important;
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+.aq-auth-actions button {
+    background: transparent !important;
+    border: 1px solid #64748b !important;
+    color: white;
+}
+
+.aq-auth-actions button:hover {
+    background: #234659 !important;
+}
+
+main {
+    padding-top: 18px !important;
+}
+
+.aq-navigation {
+    position: sticky;
+    top: 8px;
+    z-index: 30;
+    padding: 5px;
+    margin-bottom: 14px;
+    box-shadow: 0 3px 12px rgba(17,44,61,.04);
+}
+
+.aq-nav-button {
+    padding: 10px 16px;
+}
+
+#notice {
+    padding: 10px 16px !important;
+    margin-bottom: 14px !important;
+    font-size: 14px;
+}
+
+.device-toolbar {
+    margin-bottom: 18px !important;
+    padding: 14px 18px !important;
+}
+
+#aq-panel-overview > .aq-page-title {
+    display: none;
+}
+
+.aq-page-title {
+    margin: 0 0 16px;
+    font-size: 24px;
+}
+
+@media (max-width: 700px) {
+
+    header {
+        flex-direction: column;
+        align-items: flex-start !important;
+    }
+
+    .aq-header-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .aq-auth-actions {
+        font-size: 12px;
+    }
+}
