@@ -1,4 +1,4 @@
-# AquaReserve — CPC357 IoT & Smart Application
+# AquaReserve - CPC357 IoT & Smart Application
 
 Universiti Sains Malaysia | Final IoT prototype
 
